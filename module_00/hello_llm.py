@@ -35,7 +35,7 @@ def call_gigachat(question: str) -> dict:
         raise ValueError("GIGACHAT_CREDENTIALS не найден в .env")
 
     start = time.time()
-    with GigaChat(credentials=credentials, verify_ssl_certs=False) as client:
+    with GigaChat(credentials=credentials, verify_ssl_certs=True) as client:
         response = client.chat(question)
     latency = time.time() - start
 
