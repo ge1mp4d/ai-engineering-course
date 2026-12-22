@@ -145,7 +145,7 @@ def ask_model(messages: list, max_tokens: int = 700) -> str:
     ) as client:
         response = client.chat({
             "messages": messages,
-            "model": "GigaChat",
+            "model": os.getenv("GIGACHAT_MODEL", "GigaChat-2"),
             "temperature": 0.2,
             "max_tokens": max_tokens,
         })
