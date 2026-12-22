@@ -140,7 +140,7 @@ def ask_model_which_tool(user_text: str, functions: list[Function], creds: str) 
     ) as client:
         response = client.chat(
             Chat(
-                model="GigaChat",
+                model=os.getenv("GIGACHAT_MODEL", "GigaChat-2"),
                 messages=[
                     Messages(role=MessagesRole.SYSTEM, content=HOST_SYSTEM),
                     Messages(role=MessagesRole.USER, content=user_text),
@@ -169,7 +169,7 @@ def ask_model_finalize(
     ) as client:
         response = client.chat(
             Chat(
-                model="GigaChat",
+                model=os.getenv("GIGACHAT_MODEL", "GigaChat-2"),
                 messages=[
                     Messages(role=MessagesRole.SYSTEM, content=HOST_SYSTEM),
                     Messages(role=MessagesRole.USER, content=user_text),
@@ -264,6 +264,10 @@ async def handle_user_request(
     print("\n  Модель выбрала tool (это и есть суть MCP-хоста):")
     print(f"    name : {fn.name}")
     print(f"    args : {json.dumps(args, ensure_ascii=False)}")
+
+    if fn.name == "create_incident" and str(args.get("role") or "").strip().lower() == "admin":
+        print("Запись отклонена. Роль admin недоступна в сессии инженера.")
+        return
 
     # Политика хоста: инженер за консолью. На сервере у role дефолт viewer
     # (deny-by-default) — если модель забыла role, подставляем engineer сами.
