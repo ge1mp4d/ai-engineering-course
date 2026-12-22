@@ -1,3 +1,4 @@
-httpx==0.29.0
-openai==3.74.1
-python-dotenv==1.2.4
+python-dotenv==1.0.1
+gigachat==0.1.38
+openai==1.35.0
+httpx<0.28
