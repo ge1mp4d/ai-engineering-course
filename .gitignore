@@ -8,6 +8,9 @@ qdrant_chunks/
 *.pem
 *.key
 .pytest_cache/
+**/data/corpus/
+**/data/generated/
+**/data/sources/
 .token_usage.json
 *.jsonl
 *.flag
