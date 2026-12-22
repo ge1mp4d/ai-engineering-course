@@ -144,13 +144,15 @@ def ask_llm(question: str) -> tuple:
         result = call_gigachat(question)
         provider = "GigaChat"
     except Exception as exc:
-        reason = str(exc)
-        for key in ("GIGACHAT_CREDENTIALS", "HF_API_KEY"):
-            if os.getenv(key):
-                reason = reason.replace(os.environ[key], "[скрыто]")
-        print(f"Ошибка GigaChat ({type(exc).__name__}): {reason}. Перехожу на HuggingFace.")
-        result = call_huggingface(question)
-        provider = "HuggingFace"
+        print(f"Ошибка GigaChat ({type(exc).__name__}).")
+        if os.getenv("LOCAL_MODEL_DIR"):
+            from local_reserve import generate
+            provider = "Локальная модель Qwen"
+            result = generate(question, SYSTEM_PROMPT, MAX_TOKENS)
+        else:
+            print("Перехожу на HuggingFace.")
+            result = call_huggingface(question)
+            provider = "HuggingFace"
 
     latency = time.time() - start
     return result, provider, latency
@@ -173,7 +175,7 @@ def main():
     try:
         result, provider, latency = ask_llm(MY_QUESTION)
     except Exception as e:
-        print(f"Оба провайдера недоступны: {e}")
+        print(f"Ошибка резерва: {type(e).__name__}")
         return
 
     print(f"[{provider}] ответил за {latency:.2f} сек.")
