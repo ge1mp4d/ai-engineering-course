@@ -39,7 +39,7 @@ else:
 
 load_dotenv(Path(__file__).parent.parent / ".env")
 
-CATEGORIES = ["регламент", "доступ", "инцидент", "документация"]
+CATEGORIES = ["кадры", "регламент", "доступ", "инцидент", "документация"]
 
 REQUESTS = json.loads(
     (Path(__file__).parent / "data" / "requests.json").read_text(encoding="utf-8")
@@ -71,7 +71,8 @@ def make_llm() -> GigaChat:
 #     свой промпт оттуда подходит почти без правок);
 #   * в конце промпта — подстановка обращения: Обращение: "{question}" ->
 # ------------------------------------------------------------------
-CLASSIFY_PROMPT = """Верни одно слово: регламент, доступ, инцидент или документация.
+CLASSIFY_PROMPT = """Верни одно слово: кадры, регламент, доступ, инцидент или документация.
+Кому подать заявление на отпуск? -> кадры
 Когда оформлять инцидент? -> регламент
 Нужна роль диспетчера -> доступ
 Насос остановился -> инцидент
@@ -148,6 +149,8 @@ def rag_node(payload: dict) -> dict:
         догадку модели вместо документа нельзя.
     """
     result = rag_answer(payload["question"])
+    if result["answer"].strip() == "В базе нет данных по этому вопросу.":
+        result = {**result, "sources": []}
     return {**result, "category": payload["category"],
             "action": "ответ" if result["sources"] else "специалисту"}
 
@@ -175,6 +178,9 @@ def route_answer(payload: dict, model) -> dict:
          "answer": "Не удалось определить тип обращения — передаю оператору."}
     """
     category = payload["category"]
+    if category == "кадры":
+        return dict(category=category, sources=[], action="специалисту",
+                    answer="Уточните порядок подачи заявления в отделе кадров.")
     if category in RAG_CATEGORIES:
         return rag_node(payload)
     if category in ANSWER_PROMPTS:
