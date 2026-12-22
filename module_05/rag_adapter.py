@@ -27,10 +27,11 @@
   * ключ GigaChat в .env — ответ по-прежнему генерирует модель.
 """
 
+import os
 import sys
 from pathlib import Path
 
-M4_DIR = Path(__file__).parent.parent / "module_04"
+M4_DIR = Path(os.getenv("M4_DIR") or Path(__file__).parent.parent / "module_04")
 
 if not M4_DIR.exists():
     raise ImportError(

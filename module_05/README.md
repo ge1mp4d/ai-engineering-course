@@ -60,3 +60,7 @@ SDK (0.2.3+) переключают адрес API на новый `api.giga.cha
   `python simple_chain.py` (он с сетью).
 - **`ImportError: rag_stub`** — запускай скрипты из папки `module_05`,
   а не из корня репозитория.
+
+## Подключение индекса
+
+Для simple_chain.py задайте USE_REAL_RAG=1 и M4_DIR с путём к module_04 с готовым индексом. Окружению нужны библиотеки M4, включая sentence-transformers, qdrant-client и pywin32 в Windows. Без флага используется учебная заглушка.

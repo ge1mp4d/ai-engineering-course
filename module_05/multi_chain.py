@@ -115,7 +115,11 @@ def mentions_equipment(question: str) -> bool:
 def _has_word(text: str, stems: list) -> bool:
     """Ищет основы слов по границе слова: «газом» — да, «магазин» — нет."""
     lowered = text.lower()
-    return any(re.search(rf"\b{re.escape(stem)}\w*", lowered) for stem in stems)
+    for stem in stems:
+        pattern = r"\bгаз(?!ет|ировк)\w*" if stem == "газ" else rf"\b{re.escape(stem)}\w*"
+        if re.search(pattern, lowered):
+            return True
+    return False
 
 
 def classify(question: str) -> str:

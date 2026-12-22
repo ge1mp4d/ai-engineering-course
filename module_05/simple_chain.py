@@ -32,7 +32,10 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda
 from langchain_gigachat.chat_models import GigaChat
 
-from rag_stub import answer as rag_answer
+if os.getenv("USE_REAL_RAG") == "1":
+    from rag_adapter import answer as rag_answer
+else:
+    from rag_stub import answer as rag_answer
 
 load_dotenv(Path(__file__).parent.parent / ".env")
 
