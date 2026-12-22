@@ -92,6 +92,11 @@ def main():
         print(f"GigaChat ошибка: {type(e).__name__} (HTTP {getattr(e, 'status_code', None)})\n")
 
     try:
+        if os.getenv("LOCAL_MODEL_DIR"):
+            from local_reserve import generate
+            local = generate(QUESTION, "Ответь по-русски кратко.", 160)
+            print_result("Локальная модель Qwen", local)
+            return
         hf_result = call_huggingface(QUESTION)
         model_name = os.getenv("HF_MODEL", "meta-llama/Llama-3.3-70B-Instruct")
         print_result(f"HuggingFace ({model_name})", hf_result)
