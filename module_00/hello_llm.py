@@ -35,7 +35,7 @@ def call_gigachat(question: str) -> dict:
         raise ValueError("GIGACHAT_CREDENTIALS не найден в .env")
 
     start = time.time()
-    with GigaChat(credentials=credentials, verify_ssl_certs=True) as client:
+    with GigaChat(credentials=credentials, verify_ssl_certs=True, model=os.getenv("GIGACHAT_MODEL", "GigaChat-2")) as client:
         response = client.chat(question)
     latency = time.time() - start
 
@@ -89,14 +89,14 @@ def main():
         gigachat_result = call_gigachat(QUESTION)
         print_result("GigaChat", gigachat_result)
     except Exception as e:
-        print(f"GigaChat ошибка: {e}\n")
+        print(f"GigaChat ошибка: {type(e).__name__} (HTTP {getattr(e, 'status_code', None)})\n")
 
     try:
         hf_result = call_huggingface(QUESTION)
         model_name = os.getenv("HF_MODEL", "meta-llama/Llama-3.3-70B-Instruct")
         print_result(f"HuggingFace ({model_name})", hf_result)
     except Exception as e:
-        print(f"HuggingFace ошибка: {e}\n")
+        print(f"HuggingFace ошибка: {type(e).__name__} (HTTP {getattr(e, 'status_code', None)})\n")
 
     if gigachat_result and hf_result:
         print("=" * 60)
