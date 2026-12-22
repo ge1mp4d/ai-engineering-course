@@ -96,6 +96,9 @@ def call_gigachat(question: str) -> dict:
 
 def call_huggingface(question: str) -> dict:
     """Спрашивает HuggingFace — резервный провайдер. Тот же формат ответа."""
+    if os.getenv("HF_BACKEND") == "spaces":
+        from hf_space import generate
+        return generate(SYSTEM_PROMPT + "\n\n" + question)
     api_key = os.getenv("HF_API_KEY")
     if not api_key:
         raise ValueError("HF_API_KEY не найден в .env")
@@ -182,6 +185,9 @@ def main():
     print()
     print(f"Ответ: {result['answer']}")
     print()
+    if result.get("counted_locally"):
+        print("Hugging Face Spaces / Qwen3-VL-4B-Instruct. Параметры генерации задаёт Space.")
+        print("Токены подсчитаны локально по тексту без служебной разметки.")
     print(f"Токены: {result['total_tokens']} "
           f"(вход: {result['prompt_tokens']}, выход: {result['completion_tokens']})")
     print(f"finish_reason: {result['finish_reason']}")
