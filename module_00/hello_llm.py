@@ -35,7 +35,7 @@ def call_gigachat(question: str) -> dict:
         raise ValueError("GIGACHAT_CREDENTIALS не найден в .env")
 
     start = time.time()
-    with GigaChat(credentials=credentials, verify_ssl_certs=False) as client:
+    with GigaChat(credentials=credentials, verify_ssl_certs=True, model=os.getenv("GIGACHAT_MODEL", "GigaChat-2")) as client:
         response = client.chat(question)
     latency = time.time() - start
 
@@ -47,6 +47,9 @@ def call_gigachat(question: str) -> dict:
 
 
 def call_huggingface(question: str) -> dict:
+    if os.getenv("HF_BACKEND") == "spaces":
+        from hf_space import generate
+        return generate(question)
     api_key = os.getenv("HF_API_KEY")
     if not api_key:
         raise ValueError("HF_API_KEY не найден в .env")
@@ -89,14 +92,22 @@ def main():
         gigachat_result = call_gigachat(QUESTION)
         print_result("GigaChat", gigachat_result)
     except Exception as e:
-        print(f"GigaChat ошибка: {e}\n")
+        print(f"GigaChat ошибка: {type(e).__name__} (HTTP {getattr(e, 'status_code', None)})\n")
 
     try:
+        if os.getenv("LOCAL_MODEL_DIR"):
+            from local_reserve import generate
+            local = generate(QUESTION, "Ответь по-русски кратко.", 160)
+            print_result("Локальная модель Qwen", local)
+            return
         hf_result = call_huggingface(QUESTION)
         model_name = os.getenv("HF_MODEL", "meta-llama/Llama-3.3-70B-Instruct")
+        if hf_result.get("counted_locally"):
+            model_name = "Spaces / Qwen3-VL-4B-Instruct"
+            print("Токены HF подсчитаны локально по тексту без служебной разметки.")
         print_result(f"HuggingFace ({model_name})", hf_result)
     except Exception as e:
-        print(f"HuggingFace ошибка: {e}\n")
+        print(f"HuggingFace ошибка: {type(e).__name__} (HTTP {getattr(e, 'status_code', None)})\n")
 
     if gigachat_result and hf_result:
         print("=" * 60)
