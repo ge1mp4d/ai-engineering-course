@@ -98,7 +98,7 @@ def classify(strategy_prompt: str, text: str) -> str:
     ) as client:
         response = client.chat({
             "messages": [{"role": "user", "content": build_message(strategy_prompt, text)}],
-            "model": "GigaChat",
+            "model": os.getenv("GIGACHAT_MODEL", "GigaChat-2"),
             "temperature": 0.0,   # классификация должна быть повторяемой
             "max_tokens": 200,
         })

@@ -188,7 +188,7 @@ def ask_model(text: str) -> str:
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": build_prompt(text)},
             ],
-            "model": "GigaChat",
+            "model": os.getenv("GIGACHAT_MODEL", "GigaChat-2"),
             "temperature": 0.0,
             "max_tokens": 300,
         })
