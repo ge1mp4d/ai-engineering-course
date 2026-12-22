@@ -16,13 +16,13 @@ from gigachat import GigaChat
 
 load_dotenv(Path(__file__).parent.parent / ".env")
 
-QUESTION = "Назови 3 преимущества MES-системы на производстве."
+QUESTION = "Назови три преимущества планового обслуживания конвейера."
 
 
 def main():
     payload = {
         "messages": [{"role": "user", "content": QUESTION}],
-        "model": "GigaChat",
+        "model": os.getenv("GIGACHAT_MODEL", "GigaChat-2"),
     }
     print(f"Вопрос: {QUESTION}\n")
     print("Ответ (печатается по мере поступления):\n")

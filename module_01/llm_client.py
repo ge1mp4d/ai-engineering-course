@@ -77,7 +77,7 @@ def call_gigachat(question: str) -> dict:
     ) as client:
         response = client.chat({
             "messages": messages,
-            "model": "GigaChat",
+            "model": os.getenv("GIGACHAT_MODEL", "GigaChat-2"),
             "temperature": TEMPERATURE,
             "max_tokens": MAX_TOKENS,
         })
