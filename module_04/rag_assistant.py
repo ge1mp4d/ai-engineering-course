@@ -46,9 +46,10 @@ DB_PATH = BASE_DIR / "qdrant_chunks"
 load_dotenv(BASE_DIR / ".env")
 load_dotenv(BASE_DIR.parent / ".env")
 
-QUESTIONS = json.loads(
+QUESTION_DATA = json.loads(
     (BASE_DIR / "data" / "questions.json").read_text(encoding="utf-8")
-)["questions"]
+)
+QUESTIONS = QUESTION_DATA["questions"] + QUESTION_DATA.get("practice_questions", [])
 
 # ====================================================================
 #  НАСТРОЙКИ СТУДЕНТА
